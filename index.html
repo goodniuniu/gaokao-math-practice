@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高考数学练习生成器 · WorkBuddy（混元 Hy3）生成</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #eef1f7;
+    color: #1f2430;
+  }
+  .app { max-width: 480px; margin: 0 auto; min-height: 100vh; background: #f4f6fb; padding-bottom: 36px; }
+  header {
+    background: linear-gradient(135deg, #7b2ff7 0%, #2575fc 100%);
+    color: #fff; padding: 22px 18px 18px;
+  }
+  header h1 { margin: 0; font-size: 20px; letter-spacing: .5px; }
+  header p { margin: 7px 0 0; font-size: 12px; opacity: .92; }
+  .badge {
+    display: inline-block; margin-top: 10px; font-size: 11px;
+    background: rgba(255,255,255,.18); padding: 3px 9px; border-radius: 20px;
+  }
+  .section-title { font-size: 13px; color: #6b7280; margin: 18px 16px 8px; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 12px; }
+  .card {
+    background: #fff; border-radius: 14px; padding: 14px 12px; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(40,60,120,.06); transition: transform .12s, box-shadow .12s;
+    border: 1px solid #eef0f6;
+  }
+  .card:active { transform: scale(.97); }
+  .card .icon { font-size: 24px; }
+  .card .name { font-weight: 700; font-size: 14px; margin-top: 7px; }
+  .card .meta { font-size: 11px; color: #9aa1b1; margin-top: 4px; }
+  .random-btn {
+    display: block; margin: 16px 12px 0; padding: 13px; text-align: center;
+    background: linear-gradient(135deg,#ff7a18,#ff3d77); color: #fff; font-weight: 700;
+    border-radius: 12px; cursor: pointer; box-shadow: 0 4px 12px rgba(255,61,119,.25);
+  }
+  .random-btn:active { transform: scale(.98); }
+  .stat-row { display:flex; gap:10px; padding:0 12px; margin-top:14px; }
+  .stat {
+    flex:1; background:#fff; border-radius:12px; padding:12px; text-align:center;
+    box-shadow:0 3px 10px rgba(40,60,120,.06); border:1px solid #eef0f6; cursor:pointer;
+  }
+  .stat .num { font-size:18px; font-weight:800; color:#2575fc; }
+  .stat .lab { font-size:11px; color:#9aa1b1; margin-top:3px; }
+  .practice { padding: 16px 14px; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .back { display:inline-flex; align-items:center; gap:4px; color:#2575fc; font-size:13px; cursor:pointer; font-weight:600; }
+  .clear { font-size:12px; color:#ef4444; cursor:pointer; }
+  .progress { font-size: 12px; color: #8a90a0; margin-bottom: 10px; }
+  .bar { height: 6px; background: #e6e9f2; border-radius: 6px; overflow: hidden; margin-bottom: 14px; }
+  .bar > i { display: block; height: 100%; background: linear-gradient(90deg,#7b2ff7,#2575fc); transition: width .25s; }
+  .q-card { background:#fff; border-radius:16px; padding:16px; box-shadow:0 3px 12px rgba(40,60,120,.07); }
+  .q-tag { font-size:11px; color:#fff; background:#2575fc; padding:2px 8px; border-radius:20px; }
+  .q-text { font-size:15.5px; font-weight:600; line-height:1.6; margin:12px 0 14px; }
+  .opt {
+    display:block; width:100%; text-align:left; padding:12px 14px; margin:8px 0;
+    border:1.5px solid #e4e8f1; border-radius:11px; background:#fff; cursor:pointer;
+    font-size:14px; line-height:1.4; transition: all .12s;
+  }
+  .opt:active { transform: scale(.99); }
+  .opt .k { display:inline-block; width:20px; height:20px; line-height:20px; text-align:center;
+    border-radius:6px; background:#eef1f8; color:#667; margin-right:8px; font-size:12px; font-weight:700; }
+  .opt.sel { border-color:#2575fc; background:#eef4ff; }
+  .opt.sel .k { background:#2575fc; color:#fff; }
+  .opt.correct { border-color:#22c55e; background:#eafaf0; }
+  .opt.correct .k { background:#22c55e; color:#fff; }
+  .opt.wrong { border-color:#ef4444; background:#fdecea; }
+  .opt.wrong .k { background:#ef4444; color:#fff; }
+  .opt.lock { pointer-events:none; }
+  .explain {
+    margin-top:14px; padding:12px 13px; background:#f6f8ff; border-left:3px solid #2575fc;
+    border-radius:8px; font-size:13px; line-height:1.6; color:#374151; display:none;
+  }
+  .explain.show { display:block; }
+  .actions { margin-top:16px; display:flex; gap:10px; }
+  .btn {
+    flex:1; padding:13px; border:none; border-radius:12px; font-size:14px; font-weight:700;
+    cursor:pointer; color:#fff; background:linear-gradient(135deg,#7b2ff7,#2575fc);
+  }
+  .btn:disabled { opacity:.45; }
+  .btn.ghost { background:#eef1f8; color:#475; flex:0 0 auto; padding:13px 16px; }
+  .result { padding: 26px 18px; text-align:center; }
+  .score-circle {
+    width:140px; height:140px; margin:10px auto 16px; border-radius:50%;
+    background: conic-gradient(#22c55e var(--p,0%), #e6e9f2 0);
+    display:flex; align-items:center; justify-content:center; position:relative;
+  }
+  .score-circle::before { content:""; position:absolute; inset:12px; background:#fff; border-radius:50%; }
+  .score-circle .num { position:relative; font-size:34px; font-weight:800; color:#1f2430; }
+  .score-circle .num small { display:block; font-size:12px; font-weight:500; color:#98a; }
+  .result h2 { margin:8px 0 4px; font-size:20px; }
+  .result p { color:#6b7280; font-size:13px; margin:4px 0 18px; }
+  .best { font-size:12px; color:#8a90a0; margin-top:14px; }
+  footer { text-align:center; font-size:11px; color:#aab; padding:18px; }
+  .hidden { display:none !important; }
+  /* 错题本 */
+  .wb-list { padding: 0 12px; }
+  .wb-item { background:#fff; border-radius:14px; padding:14px; margin-bottom:10px; box-shadow:0 3px 10px rgba(40,60,120,.06); border:1px solid #eef0f6; cursor:pointer; }
+  .wb-item .wb-head { display:flex; justify-content:space-between; align-items:center; }
+  .wb-item .wb-mod { font-size:11px; color:#fff; background:#7b2ff7; padding:2px 8px; border-radius:20px; }
+  .wb-item .wb-q { font-size:14px; font-weight:600; line-height:1.5; margin:8px 0 6px; }
+  .wb-item .wb-ans { font-size:12px; color:#ef4444; }
+  .wb-item .wb-ans b { color:#22c55e; }
+  .wb-empty { text-align:center; color:#9aa1b1; font-size:13px; padding:40px 20px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>📐 高考数学练习生成器</h1>
+    <p>题目生成引擎 · 随机组卷 · 错题本 · 历史最佳</p>
+    <span class="badge">⚡ 由 WorkBuddy（混元 Hy3）生成可运行代码</span>
+  </header>
+
+  <!-- 首页 -->
+  <div id="home">
+    <div class="stat-row">
+      <div class="stat" onclick="openWrongbook()">
+        <div class="num" id="wbCount">0</div>
+        <div class="lab">📕 错题本</div>
+      </div>
+      <div class="stat">
+        <div class="num" id="bestNum">--</div>
+        <div class="lab">🏅 随机组卷最佳</div>
+      </div>
+    </div>
+
+    <div class="section-title">选择专项，智能生成练习</div>
+    <div class="grid" id="grid"></div>
+    <div class="random-btn" onclick="startMixed(10)">🎲 智能组卷（10 题混刷）</div>
+  </div>
+
+  <!-- 练习页 -->
+  <div id="practice" class="practice hidden">
+    <div class="topbar">
+      <span class="back" onclick="goHome()">← 返回</span>
+      <span class="clear" onclick="goHome()">退出</span>
+    </div>
+    <div class="progress" id="progressText"></div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="q-card">
+      <span class="q-tag" id="qTag"></span>
+      <div class="q-text" id="qText"></div>
+      <div id="opts"></div>
+      <div class="explain" id="explain"></div>
+      <div class="actions">
+        <button class="btn" id="actionBtn" onclick="onAction()" disabled>提交答案</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 错题本 -->
+  <div id="wrongbook" class="practice hidden">
+    <div class="topbar">
+      <span class="back" onclick="goHome()">← 返回</span>
+      <span class="clear" onclick="clearWrong()">清空错题</span>
+    </div>
+    <div class="section-title">答错的题会自动收集在这里（本地保存）</div>
+    <div class="wb-list" id="wbList"></div>
+  </div>
+
+  <!-- 结果页 -->
+  <div id="result" class="result hidden">
+    <div class="score-circle" id="scoreCircle"><div class="num" id="scoreNum"></div></div>
+    <h2 id="resultTitle"></h2>
+    <p id="resultDesc"></p>
+    <div class="actions" style="max-width:300px;margin:0 auto;">
+      <button class="btn ghost" onclick="goHome()">返回首页</button>
+      <button class="btn" onclick="retry()">再来一次</button>
+    </div>
+    <div class="best" id="bestText"></div>
+  </div>
+
+  <footer>本应用为演示项目 · 题目由生成引擎动态产出，仅供练习参考</footer>
+</div>
+
+<script>
+/* ============ 工具函数 ============ */
+function ri(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function dlist(correct, pool){ return shuffle(pool.filter(x=>String(x)!==String(correct))).slice(0,3); }
+// 组装一道题：stem 题干 / correct 正确选项文本 / pool 干扰项候选(>=4) / explain 解析
+function mq(stem, correct, pool, explain){
+  const opts = shuffle([String(correct), ...dlist(correct, pool)]);
+  return { q: stem, options: opts, answer: opts.indexOf(String(correct)), explain };
+}
+
+/* ============ 题目生成引擎（每个模块多个生成器） ============ */
+const GENERATORS = {
+  "集合与逻辑": [
+    () => { // 交集
+      const r1=ri(1,3), r2=r1+ri(1,3), m=r2+ri(1,3);
+      const stem=`已知集合 A={x | x²−${r1+r2}x+${r1*r2}<0}，B={x | 0<x<${m}}，则 A∩B =（ ）`;
+      return mq(stem, `{x | ${r1}<x<${r2}}`,
+        [`{x | 0<x<${m}}`,`{x | 0<x<${r2}}`,`{x | ${r1}<x<${m}}`,`{x | ${r1}≤x≤${r2}}`],
+        `x²−${r1+r2}x+${r1*r2}=(x−${r1})(x−${r2})<0 ⇒ ${r1}<x<${r2}，故 A=(${r1},${r2})。A∩B=(${r1},${r2})∩(0,${m})=(${r1},${r2})。`);
+    },
+    () => { // 逆否命题
+      const n=pick([2,3,4]);
+      const stem=`命题“若 x>${n}，则 x²>${n*n}”的逆否命题是（ ）`;
+      return mq(stem, `若 x²≤${n*n}，则 x≤${n}`,
+        [`若 x²>${n*n}，则 x>${n}`,`若 x≤${n}，则 x²≤${n*n}`,`若 x<${n}，则 x²<${n*n}`,`若 x>${n}，则 x²>${n*n}`],
+        `逆否命题为“若 ¬q，则 ¬p”。p:x>${n}，q:x²>${n*n}；¬q:x²≤${n*n}，¬p:x≤${n}。故为“若 x²≤${n*n}，则 x≤${n}”。`);
+    },
+    () => { // 补集
+      const k=ri(1,4);
+      const stem=`已知全集 U=R，A={x | x≥${k}}，则 ∁_U A =（ ）`;
+      return mq(stem, `{x | x<${k}}`,
+        [`{x | x>${k}}`,`{x | x≤${k}}`,`{x | x≥${k}}`,`{x | x≠${k}}`],
+        `A 在 R 中的补集为小于 ${k} 的部分，即 {x | x<${k}}。`);
+    }
+  ],
+  "函数与导数": [
+    () => { const a=ri(1,3);
+      return mq(`函数 f(x)=ln(x−${a}) 的定义域是（ ）`, `(${a},+∞)`,
+        [`[${a},+∞)`,`(0,+∞)`,`(−∞,${a})`,`(${a},+∞]`],
+        `对数真数需大于 0：x−${a}>0 ⇒ x>${a}，定义域为 (${a},+∞)。`); },
+    () => { const k=ri(1,3);
+      return mq(`若 f(x)=x³+5，则 f′(${k})=（ ）`, `${3*k*k}`,
+        [`${3*k}`,`${k*k}`,`${6*k}`,`${3*k*k+1}`],
+        `f′(x)=3x²，f′(${k})=3×${k}²=${3*k*k}。`); },
+    () => { const a=pick([2,3]);
+      return mq(`函数 f(x)=eˣ−${a}x 的极小值点是（ ）`, `x=ln ${a}`,
+        [`x=${a}`,`x=0`,`无极小值`,`x=1`],
+        `f′(x)=eˣ−${a}，令 f′(x)=0 得 eˣ=${a} ⇒ x=ln ${a}；f″(x)=eˣ>0，故 x=ln ${a} 为极小值点。`); }
+  ],
+  "三角函数": [
+    () => { const t=[["sin(π/6)","1/2"],["sin(π/3)","√3/2"],["sin(π/4)","√2/2"],["cos(π/3)","1/2"],["cos(π/6)","√3/2"],["sin(π/2)","1"]];
+      const [e,v]=pick(t);
+      return mq(`${e} =（ ）`, v, ["1/2","√3/2","√2/2","1","0","√3"], `由特殊角三角函数值知 ${e}=${v}。`); },
+    () => { const cases=[["√3","1","60°","30°"],["1","√3","30°","60°"],["2","√2","45°","30°"]];
+      const [a,b,A,B]=pick(cases);
+      const pool=["30°","45°","60°","90°","120°"].filter(x=>x!==B);
+      return mq(`在 △ABC 中，a=${a}，b=${b}，A=${A}，则 B=（ ）`, B, pool,
+        `由正弦定理 a/sinA = b/sinB，代入 a=${a}, b=${b}, A=${A} 解得 sinB 对应角为 ${B}；结合边角关系得 B=${B}。`); },
+    () => { const A=pick([2,3,1]);
+      return mq(`函数 y=${A}·sin(x+π/3) 的最大值是（ ）`, `${A}`, ["1","2","3","√2"],
+        `正弦函数最大值为 1，振幅为 ${A}，故最大值为 ${A}。`); }
+  ],
+  "数列": [
+    () => { const a1=ri(1,3), d=ri(1,3), n=ri(4,6), an=a1+(n-1)*d;
+      return mq(`等差数列 {a_n} 中，a_1=${a1}，公差 d=${d}，则 a_${n}=（ ）`, `${an}`,
+        [`${an-1}`,`${an+1}`,`${an-2}`,`${an+2}`,`${an-d}`],
+        `a_${n}=a_1+(${n}−1)d=${a1}+${n-1}×${d}=${an}。`); },
+    () => { const a1=pick([2,3,1]), q=pick([2,3]), n=ri(3,5), an=a1*Math.pow(q,n-1);
+      return mq(`等比数列 {a_n} 中，a_1=${a1}，公比 q=${q}，则 a_${n}=（ ）`, `${an}`,
+        [`${an+1}`,`${an-1}`,`${an+a1}`,`${an*2}`],
+        `a_${n}=a_1·q^(${n}−1)=${a1}×${q}^${n-1}=${an}。`); },
+    () => { const k=ri(1,4);
+      return mq(`等差数列前 n 项和 S_n=n²+${k}n，则 a_1=（ ）`, `${1+k}`,
+        [`${k}`,`${k+2}`,`2`,`1`,`${k*2}`],
+        `a_1=S_1=1²+${k}×1=${1+k}。`); }
+  ],
+  "立体几何": [
+    () => { const a=ri(2,4), v=a*a*a;
+      return mq(`棱长为 ${a} 的正方体体积为（ ）`, `${v}`,
+        [`${a*a}`,`6×${a*a}`,`${a}`,`${v+1}`],
+        `正方体体积 = 棱长³ = ${a}³ = ${v}。`); },
+    () => { const r=ri(1,3), h=ri(2,4);
+      return mq(`底面半径为 ${r}、高为 ${h} 的圆柱体积为（ ）`, `${r*r*h}π`,
+        [`${r*r}π`,`${h}π`,`${r*h}π`,`${r*r+h}π`,`${r*r*h}`],
+        `V = πr²h = π×${r}²×${h} = ${r*r*h}π。`); },
+    () => { const R=ri(1,4);
+      return mq(`半径 R=${R} 的球的表面积为（ ）`, `${4*R*R}π`,
+        [`${R*R}π`,`${2*R*R}π`,`${8*R*R}π`,`${4*R}π`],
+        `球的表面积 S = 4πR² = 4π×${R}² = ${4*R*R}π。`); }
+  ],
+  "解析几何": [
+    () => { const a=pick([1,2,-1]), b=pick([2,-2,1,3]), r=ri(2,5);
+      const xs = a>=0 ? `(x−${a})` : `(x+${(-a)})`;
+      const ys = b>=0 ? `(y−${b})` : `(y+${(-b)})`;
+      return mq(`圆 ${xs}²+${ys}²=${r*r} 的圆心与半径分别为（ ）`, `(${a},${b})，${r}`,
+        [`(${-a},${-b})，${r}`,`(${a},${b})，${r*r}`,`(${-a},${b})，${r}`,`(${a},${b})，${r+1}`],
+        `圆的标准方程 (x−a)²+(y−b)²=r²，圆心 (a,b)=(${a},${b})，半径 r=${r}。`); },
+    () => { let k; do{k=ri(-3,3);}while(k===0);
+      return mq(`直线 y=${k}x+1 的斜率为（ ）`, `${k}`,
+        [`${k+1}`,`1`,`${-k}`,`${k-1}`,`0`],
+        `斜截式 y=kx+b 中 k 为斜率，故斜率 = ${k}。`); },
+    () => { const a=ri(2,5), b=ri(1,a-1);
+      return mq(`椭圆 x²/${a*a} + y²/${b*b} = 1 的长半轴 a=（ ）`, `${a}`,
+        [`${b}`,`${a*a}`,`${b*b}`,`${a+1}`],
+        `分母较大者为 a²，a²=${a*a} ⇒ a=${a}（长半轴取正）。`); }
+  ],
+  "概率统计": [
+    () => mq(`掷一枚均匀骰子，出现偶数点的概率为（ ）`, `1/2`,
+        ["1/3","1/6","2/3","1"],
+        `偶数点有 2,4,6 共 3 个，总 6 个等可能结果，概率=3/6=1/2。`),
+    () => { const sets=[["1,2,3,4,5",3],["2,4,6",4],["3,5,7,9",6],["1,3,5,7",4],["4,5,6",5],["10,20,30",20]];
+      const [s,mean]=pick(sets);
+      return mq(`数据 ${s} 的平均数为（ ）`, `${mean}`,
+        [`${mean-1}`,`${mean+1}`,`${(mean/2)}`,`${mean*2}`,`${mean+0.5}`],
+        `平均数 = (${s.replace(/,/g,"+")})÷${s.split(",").length} = ${mean}。`); },
+    () => { const red=ri(2,6), white=ri(2,6), total=red+white;
+      return mq(`袋中有 ${red} 个红球、${white} 个白球，任取 1 个，取到白球的概率为（ ）`, `${white}/${total}`,
+        [`${red}/${total}`,`1/2`,`${white}/${red}`,`${total}/${white}`,`${red+white}/${red}`],
+        `总球数 ${total}，白球 ${white}，概率 = ${white}/${total}。`); }
+  ],
+  "复数": [
+    () => { const t=[[3,4],[5,12],[6,8],[8,15],[9,12]]; const [a,b]=pick(t), h=Math.hypot(a,b);
+      return mq(`复数 z=${a}+${b}i 的模 |z|=（ ）`, `${h}`,
+        [`${a+b}`,`${Math.abs(a-b)}`,`${h+1}`,`${a}`],
+        `|z| = √(${a}²+${b}²) = √${a*a+b*b} = ${h}。`); },
+    () => mq(`i² =（ ）`, `−1`, ["1","i","−i","0"],
+        `虚数单位定义 i²=−1。`),
+    () => { const t=[[3,4],[5,12],[6,8],[8,15]]; const [a,b]=pick(t), v=a*a+b*b;
+      return mq(`(${a}+${b}i)(${a}−${b}i) =（ ）`, `${v}`,
+        [`${2*a}`,`${a+b}`,`${2*b}`,`${v+1}`,`1`],
+        `(${a}+${b}i)(${a}−${b}i) = ${a}²−(${b}i)² = ${a*a}−${b*b}×(−1) = ${v}。`); }
+  ],
+  "平面向量": [
+    () => { const x1=ri(1,3),y1=ri(1,3),x2=ri(1,3),y2=ri(1,3),dot=x1*x2+y1*y2;
+      return mq(`向量 a=(${x1},${y1})，b=(${x2},${y2})，则 a·b=（ ）`, `${dot}`,
+        [`${x1+x2+y1+y2}`,`${x1*y1+x2*y2}`,`${dot+1}`,`${Math.abs(x1-x2)+Math.abs(y1-y2)}`,`${dot*2}`],
+        `数量积 a·b = ${x1}×${x2}+${y1}×${y2} = ${dot}。`); },
+    () => { const t=[[3,4],[5,12],[6,8],[8,15]]; const [x,y]=pick(t), h=Math.hypot(x,y);
+      return mq(`向量 a=(${x},${y})，则 |a|=（ ）`, `${h}`,
+        [`${x+y}`,`${Math.abs(x-y)}`,`${h+1}`,`${x}`],
+        `|a| = √(${x}²+${y}²) = √${x*x+y*y} = ${h}。`); },
+    () => { const a1=ri(1,3), mult=ri(2,4);
+      return mq(`向量 a=(1,${a1})，b=(${mult},${a1*mult})，则 a 与 b 的关系是（ ）`, `共线`,
+        [`垂直`,`模相等`,`无特殊关系`],
+        `b=(${mult},${a1*mult})=${mult}×(1,${a1})=${mult}a，故 a 与 b 共线（平行）。`); }
+  ],
+  "不等式": [
+    () => { const k=ri(2,5);
+      return mq(`不等式 x²−${k*k}<0 的解集为（ ）`, `(−${k},${k})`,
+        [`(−∞,−${k})∪(${k},+∞)`,`(${k},+∞)`,`(−∞,−${k})`,`[−${k},${k}]`],
+        `(x−${k})(x+${k})<0 ⇒ −${k}<x<${k}，解集为 (−${k},${k})。`); },
+    () => { const a=ri(3,6), b=ri(1,a-1);
+      return mq(`若 ${a}>${b}>0，则下列正确的是（ ）`, `1/${a} < 1/${b}`,
+        [`${a}² < ${b}²`,`${a} < ${b}`,`1/${a} > 1/${b}`,`${a}−${b} < 0`],
+        `${a}>${b}>0 时取倒数不等号反向，故 1/${a} < 1/${b}。`); },
+    () => { const m=pick([1,4,9]), min=2*Math.sqrt(m);
+      return mq(`当 x>0 时，x + ${m}/x 的最小值为（ ）`, `${min}`,
+        [`1`,`0`,`4`,`6`,`${m}`],
+        `由均值不等式 x+${m}/x ≥ 2√(x·${m}/x)=2√${m}=${min}，当 x=√${m} 时取等号，最小值为 ${min}。`); }
+  ]
+};
+
+const MODULES = Object.keys(GENERATORS);
+const LETTERS = ["A","B","C","D"];
+
+/* ============ 状态 ============ */
+let list = [];      // 当前题目列表 {module, q}
+let idx = 0, score = 0, selected = -1, answered = false, mode = "mixed";
+
+const $ = id => document.getElementById(id);
+function genOne(module){ const fns = GENERATORS[module]; return fns[ri(0, fns.length-1)](); }
+function genMixed(n){
+  const out = [];
+  for(let i=0;i<n;i++){ const m = MODULES[ri(0, MODULES.length-1)]; out.push({ module:m, q: genOne(m) }); }
+  return out;
+}
+function genByModule(m, n){
+  const out = [];
+  for(let i=0;i<n;i++) out.push({ module:m, q: genOne(m) });
+  return out;
+}
+
+/* ============ 首页 ============ */
+function buildHome(){
+  const grid = $("grid"); grid.innerHTML = "";
+  MODULES.forEach((m) => {
+    const d = document.createElement("div");
+    d.className = "card";
+    d.onclick = () => startModule(m);
+    d.innerHTML = `<div class="icon">${MODULE_ICON[m]}</div><div class="name">${m}</div>
+                   <div class="meta">点击智能生成 5 题</div>`;
+    grid.appendChild(d);
+  });
+  // 统计
+  const wb = JSON.parse(localStorage.getItem("gkmath_wrong") || "[]");
+  $("wbCount").textContent = wb.length;
+  const best = +(localStorage.getItem("gkmath_best_mixed") || 0);
+  $("bestNum").textContent = best ? best + "%" : "--";
+}
+const MODULE_ICON = {
+  "集合与逻辑":"🧮","函数与导数":"📈","三角函数":"📐","数列":"🔢","立体几何":"🧊",
+  "解析几何":"📍","概率统计":"🎲","复数":"🔣","平面向量":"➡️","不等式":"⚖️"
+};
+
+/* ============ 开始练习 ============ */
+function startMixed(n){ mode="mixed"; list = genMixed(n); begin(); }
+function startModule(m){ mode="module:"+m; list = genByModule(m, 5); begin(); }
+function begin(){
+  idx=0; score=0; selected=-1; answered=false;
+  ["home","wrongbook","result"].forEach(x=>$(x).classList.add("hidden"));
+  $("practice").classList.remove("hidden");
+  render();
+}
+function render(){
+  const item = list[idx];
+  $("qTag").textContent = item.module;
+  $("qText").textContent = (idx+1) + ". " + item.q.q;
+  const opts = $("opts"); opts.innerHTML = "";
+  item.q.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.dataset.i = i;
+    b.innerHTML = `<span class="k">${LETTERS[i]}</span>${opt}`;
+    b.onclick = () => selectOpt(i);
+    opts.appendChild(b);
+  });
+  $("explain").classList.remove("show");
+  $("progressText").textContent = `第 ${idx+1} / ${list.length} 题 · ${item.module}`;
+  $("barFill").style.width = (idx/list.length*100) + "%";
+  selected = -1; answered = false;
+  $("actionBtn").disabled = true;
+  $("actionBtn").textContent = "提交答案";
+}
+function selectOpt(i){
+  if(answered) return;
+  selected = i;
+  document.querySelectorAll(".opt").forEach(o => o.classList.toggle("sel", +o.dataset.i === i));
+  $("actionBtn").disabled = false;
+}
+function onAction(){
+  if(!answered){
+    if(selected < 0) return;
+    answered = true;
+    const item = list[idx];
+    const correct = item.q.answer;
+    const isRight = (selected === correct);
+    score += isRight ? 1 : 0;
+    if(!isRight) recordWrong(item, selected);
+    document.querySelectorAll(".opt").forEach(o => {
+      const i = +o.dataset.i;
+      o.classList.add("lock");
+      if(i === correct) o.classList.add("correct");
+      else if(i === selected) o.classList.add("wrong");
+    });
+    const ex = $("explain");
+    ex.innerHTML = `<b>解析：</b>${item.q.explain}`;
+    ex.classList.add("show");
+    $("barFill").style.width = ((idx+1)/list.length*100) + "%";
+    $("actionBtn").textContent = (idx === list.length-1) ? "查看结果" : "下一题 →";
+  } else {
+    if(idx === list.length-1) showResult();
+    else { idx++; render(); }
+  }
+}
+
+/* ============ 错题本 ============ */
+function recordWrong(item, sel){
+  const key = "gkmath_wrong";
+  let arr = JSON.parse(localStorage.getItem(key) || "[]");
+  if(!arr.find(x => x.q === item.q.q)){
+    arr.push({ module:item.module, q:item.q.q, options:item.q.options,
+               answer:item.q.answer, sel, explain:item.q.explain });
+    localStorage.setItem(key, JSON.stringify(arr));
+  }
+}
+function openWrongbook(){
+  const arr = JSON.parse(localStorage.getItem("gkmath_wrong") || "[]");
+  const box = $("wbList"); box.innerHTML = "";
+  if(arr.length === 0){
+    box.innerHTML = `<div class="wb-empty">还没有错题，去刷题试试吧 💪</div>`;
+  } else {
+    arr.forEach((w, i) => {
+      const d = document.createElement("div");
+      d.className = "wb-item";
+      d.onclick = () => {
+        const ex = d.querySelector(".wb-ex");
+        ex.style.display = ex.style.display === "block" ? "none" : "block";
+      };
+      d.innerHTML = `<div class="wb-head"><span class="wb-mod">${w.module}</span></div>
+        <div class="wb-q">${w.q}</div>
+        <div class="wb-ans">你的答案：<b style="color:#ef4444">${LETTERS[w.sel]}</b>
+          &nbsp; 正确：<b>${LETTERS[w.answer]}</b></div>
+        <div class="wb-ex" style="display:none;margin-top:10px;padding:10px 12px;background:#f6f8ff;border-left:3px solid #2575fc;border-radius:8px;font-size:13px;line-height:1.6;">${w.explain}</div>`;
+      box.appendChild(d);
+    });
+  }
+  ["home","practice","result"].forEach(x=>$(x).classList.add("hidden"));
+  $("wrongbook").classList.remove("hidden");
+}
+function clearWrong(){
+  if(!confirm("确定清空错题本？此操作不可恢复。")) return;
+  localStorage.removeItem("gkmath_wrong");
+  openWrongbook();
+  buildHome();
+}
+
+/* ============ 结果 ============ */
+function showResult(){
+  $("practice").classList.add("hidden");
+  $("result").classList.remove("hidden");
+  const total = list.length;
+  const pct = Math.round(score/total*100);
+  $("scoreCircle").style.setProperty("--p", pct + "%");
+  $("scoreNum").innerHTML = `${score}<small>/ ${total}</small>`;
+  let title, desc;
+  if(pct === 100){ title="🏆 满分！太强了"; desc="全部答对，知识点掌握得非常扎实。"; }
+  else if(pct >= 80){ title="💪 掌握不错"; desc="基础很稳，再刷几道易错点就圆满了。"; }
+  else if(pct >= 60){ title="📚 还需巩固"; desc="核心思路有了，建议针对错题回看专项。"; }
+  else { title="🔥 继续加油"; desc="先吃透单个专项，再回来随机组卷挑战。"; }
+  $("resultTitle").textContent = title;
+  $("resultDesc").textContent = desc;
+  const key = (mode === "mixed") ? "gkmath_best_mixed" : "gkmath_best_" + mode;
+  const prev = +(localStorage.getItem(key) || 0);
+  if(pct > prev){ localStorage.setItem(key, pct); }
+  $("bestText").textContent = "🏅 你的最佳正确率：" + Math.max(prev, pct) + "%";
+}
+function retry(){ begin(); }
+function goHome(){
+  ["practice","wrongbook","result"].forEach(x=>$(x).classList.add("hidden"));
+  $("home").classList.remove("hidden");
+  buildHome();
+}
+
+buildHome();
+</script>
+</body>
+</html>
